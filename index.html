@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galeria Sztuki</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikony/icon-192.png">
+<meta name="theme-color" content="#ff7aa8">
+<style>
+:root{--bg:#fff7ec;--ink:#3b2f4a;--accent:#ff7a59;--accent2:#7c5cff;--ok:#2fb36d;--muted:#8a7f99;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:linear-gradient(90deg,#ffb35c,#ff7aa8,#a98bff);color:#fff;flex-wrap:wrap;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+header h1{margin:0;font-size:26px;text-shadow:0 2px 0 rgba(0,0,0,.15);flex:1;min-width:220px}
+.wallet{background:#fff;color:#b8860b;font-weight:bold;font-size:22px;padding:6px 16px;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.15);transition:transform .2s}
+.wallet.bump{transform:scale(1.25)}
+.iconbtn{background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.7);color:#fff;font:inherit;font-size:18px;border-radius:12px;padding:5px 12px;cursor:pointer}
+nav{display:flex;gap:8px;padding:12px 18px;flex-wrap:wrap;justify-content:center}
+nav button{font:inherit;font-size:19px;border:none;border-radius:16px;padding:10px 18px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #e6d9c8;transition:transform .1s}
+nav button.active{background:var(--accent2);color:#fff;box-shadow:0 3px 0 #5a3fd0}
+nav button:hover{transform:translateY(-2px)}
+nav button.parent{font-size:15px;opacity:.75}
+main{padding:6px 18px 50px;max-width:1200px;margin:0 auto}
+h2{margin:6px 0 12px;font-size:26px}
+h3{margin:4px 0 10px}
+.small{font-size:15px;color:var(--muted)}
+.btn{font:inherit;font-size:19px;border:none;border-radius:16px;padding:11px 20px;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 4px 0 #d9573a;margin:4px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d9573a}
+.btn.green{background:var(--ok);box-shadow:0 4px 0 #1f8a51}
+.btn.purple{background:var(--accent2);box-shadow:0 4px 0 #5a3fd0}
+.btn.gray{background:#e4dcef;color:var(--ink);box-shadow:0 4px 0 #b9aecb}
+.btn.sm{font-size:16px;padding:7px 14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 4px 0 #eadfce}
+
+/* --- Pracownia --- */
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.pick{background:#fff;border-radius:20px;padding:12px;box-shadow:0 4px 0 #eadfce;cursor:pointer;text-align:center;transition:transform .15s}
+.pick:hover{transform:translateY(-4px) rotate(-1deg)}
+.pick svg{width:100%;height:auto;border-radius:12px}
+.pick.locked{opacity:.55}
+.pick-name{font-size:20px;margin-top:6px}
+.studio{display:grid;grid-template-columns:230px 1fr 230px;gap:16px;align-items:start}
+@media (max-width:950px){.studio{grid-template-columns:1fr}}
+.canvas svg{width:100%;max-width:600px;height:auto;display:block;margin:auto;border-radius:14px}
+svg.interactive .region{cursor:pointer}
+svg.interactive .region:hover{filter:brightness(.88)}
+.region.flash{animation:flash .6s}
+@keyframes flash{0%{filter:brightness(1.6)}100%{filter:none}}
+.pal-title{font-size:14px;color:var(--muted);margin:8px 0 4px}
+.swatches{display:flex;flex-wrap:wrap;gap:7px}
+.swatch{width:40px;height:40px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 2px #ddd;cursor:pointer;padding:0;background:none;transition:transform .1s}
+.swatch svg{width:100%;height:100%;display:block}
+.swatch.sel{box-shadow:0 0 0 4px var(--accent2);transform:scale(1.15)}
+.current-color{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.current-color .swatch{width:52px;height:52px;cursor:default}
+.progress{height:18px;background:#f1e9f9;border-radius:99px;overflow:hidden}
+.progress div{height:100%;background:linear-gradient(90deg,#ffb35c,#ff7aa8);transition:width .4s}
+
+/* --- Modal / zadania --- */
+.overlay{position:fixed;inset:0;background:rgba(40,25,60,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.modal{background:#fff;border-radius:26px;padding:22px 24px;max-width:600px;width:100%;position:relative;max-height:96vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.pop{animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.close{position:absolute;right:12px;top:10px;border:none;background:#f1e9f9;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}
+.prompt{font-size:19px;margin:0 36px 8px 0}
+.eq{font-size:46px;text-align:center;margin:10px 0;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.answer{display:inline-block;min-width:90px;padding:0 10px;border-bottom:5px solid var(--accent2);color:var(--accent2)}
+.answer.right{color:var(--ok);border-color:var(--ok)}
+.speak{font-size:24px;border:none;background:#f1e9f9;border-radius:14px;padding:6px 10px;cursor:pointer}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:10px auto}
+.keypad button{font:inherit;font-size:30px;padding:10px;border:none;border-radius:16px;background:#f6f0ff;box-shadow:0 4px 0 #ddd0f3;cursor:pointer}
+.keypad button:active{transform:translateY(3px);box-shadow:0 1px 0 #ddd0f3}
+.keypad .ok{background:var(--ok);color:#fff;box-shadow:0 4px 0 #1f8a51}
+.feedback{min-height:28px;text-align:center;font-size:19px;margin:4px 0}
+.good{color:var(--ok);font-weight:bold;font-size:24px}
+.hint{background:#fffbe6;border-radius:16px;padding:0 12px;text-align:center;font-size:17px;overflow:hidden}
+.hint:not(:empty){padding:10px 12px;margin:8px 0;border:2px dashed #ffd36b}
+.hint p{margin:6px 0}
+.steps{font-size:24px}
+.center{text-align:center}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.dots{display:flex;flex-wrap:wrap;gap:4px;width:228px;margin:8px auto}
+.dot{width:18px;height:18px;border-radius:50%;background:#ff7a59;display:inline-block;position:relative}
+.dots .dot:nth-child(10n+5){margin-right:10px}
+.dot.b{background:#3b7ddd}.dot.g{background:#2fb36d}
+.dot.x{background:#ddd}
+.dot.x::after{content:"✕";position:absolute;inset:0;font-size:14px;line-height:18px;text-align:center;color:#c0392b;font-weight:bold}
+.mgrid{display:grid;gap:4px;justify-content:center;margin:8px auto}
+.mgrid .dot{width:14px;height:14px}
+.baskets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.basket{border:3px solid #c9a36b;border-radius:0 0 30px 30px;padding:8px;min-width:60px;max-width:110px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;background:#fff4e0}
+.basket .dot{width:14px;height:14px}
+
+/* --- Galeria --- */
+.gal-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.room{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 6px 0 #e3d3bd}
+.wall{padding:30px 24px 170px;min-height:540px}
+.paintings{display:flex;flex-wrap:wrap;gap:34px;justify-content:center}
+.hang{display:flex;flex-direction:column;align-items:center}
+.nail{width:12px;height:12px;border-radius:50%;background:#7a6a5a;margin-bottom:-4px;position:relative;z-index:1}
+.painting{cursor:pointer;background:#fff;transition:transform .15s;line-height:0}
+.painting:hover{transform:rotate(-2deg) scale(1.05)}
+.painting svg{width:150px;height:150px;display:block}
+.plate{margin-top:8px;background:linear-gradient(#f7e2a0,#d9b35a);padding:2px 12px;border-radius:6px;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:120px;background:repeating-linear-gradient(90deg,#d29d63 0 70px,#c18b52 70px 140px);border-top:6px solid #a8743f}
+.decor-item{position:absolute;bottom:45px;font-size:62px;transform:translateX(-50%);filter:drop-shadow(0 6px 3px rgba(0,0,0,.2))}
+.empty{text-align:center;font-size:24px;padding:60px 10px;background:rgba(255,255,255,.7);border-radius:20px;max-width:560px;margin:20px auto}
+.frame-drewniana{border:12px solid #9a6332;box-shadow:inset 0 0 0 2px #6b3f18,0 6px 12px rgba(0,0,0,.25)}
+.frame-srebrna{border:12px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#f4f4f4,#9aa0a6,#ffffff,#80868c) border-box;box-shadow:0 6px 12px rgba(0,0,0,.25)}
+.frame-zlota{border:12px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#fff3b0,#c8961e,#ffe680,#a87512) border-box;box-shadow:0 6px 12px rgba(0,0,0,.25)}
+.frame-teczowa{border:12px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#ff4d4d,#ffa64d,#ffe14d,#5cd65c,#4da6ff,#a64dff) border-box;box-shadow:0 6px 12px rgba(0,0,0,.25)}
+.frame-kwiatowa{border:12px dotted #ff5c99;background-color:#ffd1e3;outline:4px solid #ff9cc2;box-shadow:0 6px 12px rgba(0,0,0,.25)}
+.frame-gepardzia{border:12px dotted #3a2a10;background-color:#f2b544;outline:4px solid #3a2a10;box-shadow:0 6px 12px rgba(0,0,0,.25)}
+.big-painting{display:flex;justify-content:center;margin:10px 0 16px}
+.big-painting .painting svg{width:min(320px,70vw);height:auto}
+.frame-pick{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.frame-pick button{border:none;background:none;cursor:pointer;padding:4px;border-radius:10px;font:inherit;font-size:13px}
+.frame-pick button.sel{background:#efe7ff}
+.frame-sample{width:50px;height:50px;margin:0 auto 4px}
+.wall-pick{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.wall-pick button{width:90px;height:70px;border-radius:12px;border:3px solid #ddd;cursor:pointer;font:inherit;font-size:13px;display:flex;align-items:flex-end;justify-content:center;padding:4px}
+.wall-pick button.sel{border-color:var(--accent2)}
+
+/* --- Kasa --- */
+.kasa{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+@media (max-width:850px){.kasa{grid-template-columns:1fr}}
+.visitor{text-align:center}
+.guest-emoji{font-size:90px;line-height:1.1;animation:bob 2s ease-in-out infinite}
+.guest-emoji.many{font-size:48px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.bubble{background:#f1e9f9;border-radius:18px;padding:12px;font-size:18px;position:relative;margin-top:10px}
+.bubble::before{content:"";position:absolute;top:-12px;left:50%;margin-left:-12px;border:12px solid transparent;border-top:none;border-bottom-color:#f1e9f9}
+.guest-name{font-weight:bold;margin-top:8px}
+.thumb-wrap{display:flex;justify-content:center;margin:14px 0 4px}
+.thumb-wrap .painting svg{width:110px;height:110px}
+.q{font-size:21px;line-height:1.5}
+.note{display:inline-block;background:linear-gradient(135deg,#9fe0a8,#4caf68);color:#0f3d1c;padding:2px 12px;border-radius:6px;border:2px solid #2e7d47;font-weight:bold}
+.slots{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0;flex-wrap:wrap}
+.slot{width:96px;height:80px;border:4px dashed #b9aecb;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:bold;background:#faf7ff;cursor:pointer}
+.slot.op{width:72px}
+.slot.filled{border-style:solid;border-color:var(--accent2);background:#efe7ff}
+.eqsign{font-size:40px;font-weight:bold}
+.tiles{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.tile{font:inherit;font-size:34px;font-weight:bold;min-width:80px;height:70px;border:none;border-radius:16px;background:#ffd36b;box-shadow:0 5px 0 #d9a92b;cursor:grab;touch-action:none;user-select:none}
+.tile.op{background:#8fd3fe;box-shadow:0 5px 0 #4ba3d6;min-width:64px}
+.tile.used{opacity:.3;cursor:default}
+.tile.ghost{position:fixed;transform:translate(-50%,-50%) scale(1.1);pointer-events:none;z-index:1000;opacity:.9}
+.step-title{display:inline-block;background:var(--accent2);color:#fff;border-radius:99px;padding:3px 14px;font-size:17px;margin-bottom:4px}
+.price-tag{display:inline-block;background:#fff3c4;border:2px solid #e0b84a;border-radius:8px;padding:2px 10px;font-weight:bold}
+
+/* --- Sklep --- */
+.shop-cat{margin-bottom:16px}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.shop-item{border:3px solid #f1e9f9;border-radius:18px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.shop-item.owned{background:#f3fff6;border-color:#c8f0d4}
+.prev{height:76px;display:flex;align-items:center;justify-content:center;font-size:52px}
+.prev svg{width:72px;height:72px}
+.prev .wall-sample{width:80px;height:64px;border-radius:10px;border:2px solid #ddd}
+.prev .mini-sw{display:flex;flex-wrap:wrap;gap:3px;width:80px;justify-content:center}
+.prev .mini-sw span{width:22px;height:22px;border-radius:50%;overflow:hidden;display:inline-block}
+.prev .mini-sw svg{width:22px;height:22px;display:block}
+.tag{color:var(--ok);font-weight:bold}
+
+/* --- Naklejki --- */
+.sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.sticker{background:#fff;border-radius:20px;padding:14px;text-align:center;box-shadow:0 4px 0 #eadfce}
+.sticker .e{font-size:56px}
+.sticker.locked .e{filter:grayscale(1);opacity:.3}
+.sticker .n{font-weight:bold}
+.sticker .d{font-size:13px;color:var(--muted)}
+
+/* --- Rodzic --- */
+.ops-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:16px}
+.parent-sec{margin-bottom:16px}
+.parent-sec label{display:block;margin:8px 0;font-size:17px}
+select,input[type=text],input[type=number]{font:inherit;font-size:17px;padding:6px 10px;border-radius:10px;border:2px solid #ddd0f3}
+.mist{font-family:Consolas,monospace;font-size:16px}
+.bar{height:12px;background:#f1e9f9;border-radius:99px;overflow:hidden;margin:4px 0}
+.bar div{height:100%;background:var(--ok)}
+
+/* --- Gracze i zwierzaki --- */
+.avatar-btn{font-size:40px;line-height:1;background:#fff;border:none;border-radius:50%;width:62px;height:62px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .15s}
+.avatar-btn:hover{transform:scale(1.1) rotate(-6deg)}
+.av-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:10px 0}
+.av-grid button{font:inherit;font-size:13px;background:#faf7ff;border:3px solid #eee4fb;border-radius:18px;padding:8px 4px;cursor:pointer;transition:transform .1s}
+.av-grid button span{display:block;font-size:46px;line-height:1.15}
+.av-grid button:hover{transform:translateY(-3px)}
+.av-grid button.sel{border-color:var(--accent2);background:#efe7ff;transform:scale(1.06)}
+.players{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:16px 0}
+.player{background:#faf7ff;border:3px solid #eee4fb;border-radius:22px;padding:14px 18px;cursor:pointer;min-width:140px;text-align:center;font:inherit;font-size:20px;transition:transform .15s}
+.player:hover{transform:translateY(-5px) rotate(-1deg);border-color:var(--accent2)}
+.player .pa{font-size:66px;line-height:1.1}
+.player.new{border-style:dashed;color:var(--muted)}
+.modal.wide{max-width:760px}
+
+/* --- Toast i konfetti --- */
+#toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:#fff;border-radius:16px;padding:12px 22px;font-size:20px;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:pop .3s;border:3px solid #ffd36b}
+.confetti{position:fixed;top:-20px;width:12px;height:16px;z-index:300;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-zloto" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#e0a82e"/><stop offset=".6" stop-color="#ffe680"/><stop offset="1" stop-color="#a87512"/></linearGradient>
+    <linearGradient id="g-srebro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#a7adb3"/><stop offset=".65" stop-color="#f0f0f0"/><stop offset="1" stop-color="#7d8389"/></linearGradient>
+    <linearGradient id="g-tecza" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".2" stop-color="#ffa64d"/><stop offset=".4" stop-color="#ffe14d"/><stop offset=".6" stop-color="#5cd65c"/><stop offset=".8" stop-color="#4da6ff"/><stop offset="1" stop-color="#a64dff"/></linearGradient>
+    <linearGradient id="g-ocean" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe7ff"/><stop offset="1" stop-color="#1060d0"/></linearGradient>
+    <linearGradient id="g-zachod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf5c"/><stop offset=".5" stop-color="#ff6f91"/><stop offset="1" stop-color="#8e44ad"/></linearGradient>
+    <pattern id="p-cetki" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#f2b544"/><circle cx="10" cy="10" r="5" fill="#3a2a10"/><circle cx="30" cy="27" r="6" fill="#3a2a10"/><circle cx="29" cy="7" r="3" fill="#3a2a10"/><circle cx="9" cy="32" r="3.5" fill="#3a2a10"/></pattern>
+    <pattern id="p-paski" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="24" height="24" fill="#ffffff"/><rect width="11" height="24" fill="#2d2d2d"/></pattern>
+    <pattern id="p-kropki" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#ff8fb1"/><circle cx="10" cy="10" r="4" fill="#ffffff"/></pattern>
+    <pattern id="p-kratka" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#ffffff"/><rect width="12" height="24" fill="#e74c3c" opacity=".55"/><rect width="24" height="12" fill="#e74c3c" opacity=".55"/></pattern>
+    <pattern id="p-serca" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#ffe0ec"/><path d="M14 21 C4 14 7 6 14 10 C21 6 24 14 14 21 Z" fill="#ff4d7e"/></pattern>
+  </defs>
+</svg>
+
+<header>
+  <button class="avatar-btn" id="avBtn" title="Zmień swojego zwierzaka"></button>
+  <h1>Galeria Sztuki · <span id="nm"></span></h1>
+  <button class="iconbtn" id="installBtn" style="display:none" title="Zainstaluj grę na tym komputerze">📲 Zainstaluj grę</button>
+  <button class="iconbtn" id="whoBtn" title="Zmień gracza">👥 Zmień gracza</button>
+  <button class="iconbtn" id="voiceBtn" title="Lektor czyta zadania"></button>
+  <div class="wallet" id="wallet">💰 0 zł</div>
+</header>
+<nav id="nav">
+  <button data-s="gallery">🏛️ Galeria</button>
+  <button data-s="studio">🎨 Pracownia</button>
+  <button data-s="kasa">🛒 Kasa</button>
+  <button data-s="shop">🛍️ Sklep</button>
+  <button data-s="stickers">⭐ Naklejki</button>
+  <button data-s="parent" class="parent">👨‍👧 Rodzic</button>
+</nav>
+<main id="main"></main>
+<div id="toasts"></div>
+
+<script>
+/* ================== DANE ================== */
+const SAVE_KEY = 'galeria-sztuki-v1';
+const SYM = {add:'+', sub:'−', mul:'×', div:':'};
+const OPWORD = {add:'plus', sub:'minus', mul:'razy', div:'podzielić przez'};
+const OPNAME = {add:'Dodawanie', sub:'Odejmowanie', mul:'Mnożenie', div:'Dzielenie'};
+const LEVELDESC = {
+  add:['do 10','do 20','do 20 przez próg dziesiątki','do 50','do 100'],
+  sub:['do 10','do 20 (bez progu)','do 20 przez próg dziesiątki','do 50','do 100'],
+  mul:['×2 i ×10 (małe)','×2, ×5, ×10','do 5×5','do 5×10','cała tabliczka do 10×10'],
+  div:[':2 i :10 (małe)',':2, :5, :10','do 25','do 50','cała tabliczka do 100']
+};
+
+function star(cx,cy,r){let p=[];for(let i=0;i<10;i++){const a=(-90+i*36)*Math.PI/180;const rr=i%2?r*.45:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1));}return `<polygon points="${p.join(' ')}"/>`;}
+
+const PICS = {
+  gepard:{name:'Gepard', price:0, regions:[
+    ['niebo','<rect x="1.5" y="1.5" width="397" height="397" rx="12"/>'],
+    ['slonce','<circle cx="335" cy="65" r="34"/>'],
+    ['ziemia','<path d="M1.5 300 Q100 270 200 292 T398.5 286 L398.5 398.5 L1.5 398.5 Z"/>'],
+    ['pien','<path d="M64 300 L72 205 L84 205 L92 300 Z"/>'],
+    ['korona','<ellipse cx="78" cy="195" rx="62" ry="24"/>'],
+    ['tulow','<path d="M105 398.5 Q110 272 200 255 Q290 272 295 398.5 Z"/>'],
+    ['cetkiTulow','<circle cx="150" cy="350" r="8"/><circle cx="178" cy="322" r="6"/><circle cx="228" cy="340" r="7"/><circle cx="258" cy="372" r="7"/><circle cx="200" cy="372" r="6"/><circle cx="135" cy="385" r="5"/><circle cx="270" cy="335" r="5"/>',2],
+    ['uszy','<circle cx="138" cy="122" r="28"/><circle cx="262" cy="122" r="28"/>'],
+    ['srodekUszu','<circle cx="138" cy="124" r="14"/><circle cx="262" cy="124" r="14"/>'],
+    ['glowa','<ellipse cx="200" cy="190" rx="85" ry="80"/>'],
+    ['cetkiGlowa','<circle cx="150" cy="165" r="5"/><circle cx="163" cy="143" r="4"/><circle cx="237" cy="143" r="4"/><circle cx="250" cy="165" r="5"/><circle cx="200" cy="128" r="5"/><circle cx="180" cy="120" r="4"/><circle cx="220" cy="120" r="4"/><circle cx="135" cy="200" r="4"/><circle cx="265" cy="200" r="4"/>',2],
+    ['pyszczek','<ellipse cx="200" cy="238" rx="44" ry="30"/>'],
+    ['oczy','<ellipse cx="165" cy="185" rx="15" ry="13"/><ellipse cx="235" cy="185" rx="15" ry="13"/>'],
+    ['nos','<path d="M184 218 Q200 212 216 218 Q208 232 200 234 Q192 232 184 218 Z"/>']
+  ], decor:`<circle cx="167" cy="186" r="6" fill="#222"/><circle cx="237" cy="186" r="6" fill="#222"/><circle cx="169" cy="183" r="2" fill="#fff"/><circle cx="239" cy="183" r="2" fill="#fff"/>
+    <path d="M155 197 Q158 222 178 246 M245 197 Q242 222 222 246" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M200 234 L200 246 M200 246 Q190 256 181 249 M200 246 Q210 256 219 249" stroke="#3a3040" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="183" cy="240" r="1.8" fill="#333"/><circle cx="176" cy="234" r="1.8" fill="#333"/><circle cx="217" cy="240" r="1.8" fill="#333"/><circle cx="224" cy="234" r="1.8" fill="#333"/>`},
+  kot:{name:'Kotek', price:0, regions:[
+    ['sciana','<rect x="1.5" y="1.5" width="397" height="298"/>'],
+    ['podloga','<rect x="1.5" y="299.5" width="397" height="99"/>'],
+    ['okno','<rect x="262" y="40" width="100" height="90" rx="6"/>'],
+    ['dywan','<ellipse cx="200" cy="350" rx="160" ry="36"/>'],
+    ['wloczka','<circle cx="80" cy="330" r="30"/>'],
+    ['ogon','<path d="M250 320 Q335 315 325 245 Q320 222 305 230 Q308 255 303 280 Q292 305 245 300 Z"/>'],
+    ['tulow','<ellipse cx="200" cy="268" rx="75" ry="70"/>'],
+    ['brzuszek','<ellipse cx="200" cy="282" rx="40" ry="48"/>'],
+    ['lapki','<ellipse cx="168" cy="335" rx="24" ry="13"/><ellipse cx="232" cy="335" rx="24" ry="13"/>'],
+    ['uszy','<path d="M140 125 L148 55 L192 100 Z"/><path d="M260 125 L252 55 L208 100 Z"/>'],
+    ['srodekUszu','<path d="M153 108 L155 74 L178 100 Z"/><path d="M247 108 L245 74 L222 100 Z"/>'],
+    ['glowa','<circle cx="200" cy="148" r="65"/>'],
+    ['paski','<path d="M188 84 L196 84 L192 108 Z"/><path d="M204 84 L212 84 L208 108 Z"/><path d="M136 142 L162 147 L137 153 Z"/><path d="M264 142 L238 147 L263 153 Z"/>',2],
+    ['oczy','<ellipse cx="175" cy="142" rx="13" ry="15"/><ellipse cx="225" cy="142" rx="13" ry="15"/>'],
+    ['nos','<path d="M191 163 L209 163 L200 174 Z"/>']
+  ], decor:`<path d="M312 40 L312 130 M262 85 L362 85" stroke="#3a3040" stroke-width="3"/>
+    <ellipse cx="175" cy="143" rx="4" ry="10" fill="#222"/><ellipse cx="225" cy="143" rx="4" ry="10" fill="#222"/>
+    <path d="M200 174 L200 182 M200 182 Q192 190 184 184 M200 182 Q208 190 216 184" stroke="#3a3040" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M168 172 L128 165 M168 178 L128 184 M232 172 L272 165 M232 178 L272 184" stroke="#3a3040" stroke-width="2"/>
+    <path d="M58 312 Q80 330 72 356 M72 302 Q102 320 98 350 M52 336 Q75 341 90 358" stroke="#3a3040" stroke-width="2" fill="none"/>
+    <path d="M108 338 Q128 362 146 346" stroke="#3a3040" stroke-width="2" fill="none"/>`},
+  pies:{name:'Piesek', price:25, regions:[
+    ['niebo','<rect x="1.5" y="1.5" width="397" height="397" rx="12"/>'],
+    ['slonce','<circle cx="60" cy="60" r="32"/>'],
+    ['trawa','<path d="M1.5 320 Q200 300 398.5 320 L398.5 398.5 L1.5 398.5 Z"/>'],
+    ['kosc','<path d="M312 352 L362 352 A12 12 0 1 1 376 362 A12 12 0 1 1 362 372 L312 372 A12 12 0 1 1 298 362 A12 12 0 1 1 312 352 Z"/>'],
+    ['tulow','<path d="M120 398.5 Q125 270 200 255 Q275 270 280 398.5 Z"/>'],
+    ['obroza','<path d="M135 290 Q200 320 265 290 L268 310 Q200 342 132 310 Z"/>'],
+    ['medalik','<circle cx="200" cy="338" r="12"/>'],
+    ['glowa','<ellipse cx="200" cy="180" rx="80" ry="85"/>'],
+    ['laty','<ellipse cx="235" cy="160" rx="30" ry="28"/>'],
+    ['uszy','<path d="M135 115 Q88 125 92 225 Q108 250 135 228 Q138 170 152 128 Z"/><path d="M265 115 Q312 125 308 225 Q292 250 265 228 Q262 170 248 128 Z"/>'],
+    ['pyszczek','<ellipse cx="200" cy="225" rx="46" ry="34"/>'],
+    ['jezyk','<path d="M188 244 Q188 276 200 276 Q212 276 212 244 Z"/>'],
+    ['nos','<ellipse cx="200" cy="208" rx="18" ry="12"/>'],
+    ['oczy','<circle cx="170" cy="165" r="11"/><circle cx="232" cy="165" r="11"/>']
+  ], decor:`<path d="M200 220 L200 240 M200 240 Q186 250 176 240 M200 240 Q214 250 224 240" stroke="#3a3040" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M200 252 L200 268" stroke="#3a3040" stroke-width="2"/>
+    <circle cx="173" cy="161" r="3.5" fill="#fff" stroke="#3a3040" stroke-width="1"/><circle cx="235" cy="161" r="3.5" fill="#fff" stroke="#3a3040" stroke-width="1"/>`},
+  krowa:{name:'Krówka', price:30, regions:[
+    ['niebo','<rect x="1.5" y="1.5" width="397" height="397" rx="12"/>'],
+    ['laka','<path d="M1.5 280 Q100 220 200 270 Q300 220 398.5 270 L398.5 398.5 L1.5 398.5 Z"/>'],
+    ['platki','<circle cx="60" cy="324" r="11"/><circle cx="77" cy="338" r="11"/><circle cx="70" cy="357" r="11"/><circle cx="50" cy="357" r="11"/><circle cx="43" cy="338" r="11"/>'],
+    ['srodekKwiatka','<circle cx="60" cy="343" r="9"/>'],
+    ['szyja','<path d="M130 398.5 Q138 262 200 250 Q262 262 270 398.5 Z"/>'],
+    ['obroza','<path d="M136 305 Q200 328 264 305 L267 323 Q200 348 133 323 Z"/>'],
+    ['dzwonek','<path d="M186 334 L214 334 L224 366 Q200 374 176 366 Z"/>'],
+    ['rogi','<path d="M145 105 Q118 70 135 45 Q148 80 170 95 Z"/><path d="M255 105 Q282 70 265 45 Q252 80 230 95 Z"/>'],
+    ['uszy','<ellipse cx="108" cy="145" rx="38" ry="17" transform="rotate(-20 108 145)"/><ellipse cx="292" cy="145" rx="38" ry="17" transform="rotate(20 292 145)"/>'],
+    ['srodekUszu','<ellipse cx="102" cy="147" rx="22" ry="8" transform="rotate(-20 102 147)"/><ellipse cx="298" cy="147" rx="22" ry="8" transform="rotate(20 298 147)"/>'],
+    ['glowa','<ellipse cx="200" cy="170" rx="80" ry="92"/>'],
+    ['laty','<path d="M138 125 Q148 95 176 104 Q188 132 160 143 Q138 143 138 125 Z"/><path d="M236 192 Q262 182 272 206 Q266 226 248 222 Q232 210 236 192 Z"/>'],
+    ['grzywka','<path d="M180 84 Q185 60 200 76 Q213 58 220 84 Z"/>'],
+    ['nos','<ellipse cx="200" cy="232" rx="60" ry="38"/>'],
+    ['oczy','<circle cx="168" cy="160" r="11"/><circle cx="232" cy="160" r="11"/>']
+  ], decor:`<path d="M60 369 L60 398" stroke="#2e7d32" stroke-width="4"/>
+    <ellipse cx="182" cy="232" rx="8" ry="11" fill="#3a3040"/><ellipse cx="218" cy="232" rx="8" ry="11" fill="#3a3040"/>
+    <path d="M180 256 Q200 266 220 256" stroke="#3a3040" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="171" cy="156" r="3.5" fill="#fff"/><circle cx="235" cy="156" r="3.5" fill="#fff"/>
+    <circle cx="200" cy="370" r="5" fill="#3a3040"/>`},
+  sowa:{name:'Sówka', price:40, regions:[
+    ['niebo','<rect x="1.5" y="1.5" width="397" height="397" rx="12"/>'],
+    ['ksiezyc','<circle cx="325" cy="70" r="34"/>'],
+    ['gwiazdy', star(60,60,15)+star(130,38,10)+star(250,45,9)+star(370,160,11)+star(40,200,9),2],
+    ['galaz','<path d="M1.5 328 Q200 305 398.5 336 L398.5 358 Q200 328 1.5 352 Z"/>'],
+    ['liscie','<ellipse cx="50" cy="322" rx="22" ry="10" transform="rotate(-25 50 322)"/><ellipse cx="352" cy="326" rx="22" ry="10" transform="rotate(25 352 326)"/><ellipse cx="318" cy="350" rx="18" ry="8" transform="rotate(-15 318 350)"/>'],
+    ['piorka','<path d="M138 160 L128 95 L178 138 Z"/><path d="M262 160 L272 95 L222 138 Z"/>'],
+    ['tulow','<ellipse cx="200" cy="225" rx="85" ry="100"/>'],
+    ['skrzydla','<path d="M120 195 Q88 255 128 312 Q142 262 138 205 Z"/><path d="M280 195 Q312 255 272 312 Q258 262 262 205 Z"/>'],
+    ['brzuszek','<ellipse cx="200" cy="262" rx="50" ry="58"/>'],
+    ['krazkiOczu','<circle cx="165" cy="180" r="32"/><circle cx="235" cy="180" r="32"/>'],
+    ['oczy','<circle cx="165" cy="182" r="16"/><circle cx="235" cy="182" r="16"/>'],
+    ['dziob','<path d="M188 205 L212 205 L200 230 Z"/>'],
+    ['nozki','<ellipse cx="178" cy="326" rx="14" ry="8"/><ellipse cx="222" cy="326" rx="14" ry="8"/>']
+  ], decor:`<circle cx="165" cy="183" r="7" fill="#222"/><circle cx="235" cy="183" r="7" fill="#222"/><circle cx="168" cy="179" r="2.5" fill="#fff"/><circle cx="238" cy="179" r="2.5" fill="#fff"/>
+    <path d="M180 240 l8 8 l8 -8 M204 240 l8 8 l8 -8 M192 265 l8 8 l8 -8 M180 290 l8 8 l8 -8 M204 290 l8 8 l8 -8" stroke="#3a3040" stroke-width="2" fill="none"/>`}
+};
+
+const PACKS = {
+  podstawowe:{name:'Podstawowe', price:0, colors:[['Czerwony','#e74c3c'],['Pomarańczowy','#ff8c1a'],['Żółty','#ffd93b'],['Złocisty','#f2b544'],['Jasnozielony','#9be15d'],['Zielony','#3fae49'],['Błękitny','#8fd3fe'],['Niebieski','#3b7ddd'],['Fioletowy','#9b59b6'],['Różowy','#ff8fb1'],['Brązowy','#8d5524'],['Beżowy','#f3dcb2'],['Biały','#ffffff'],['Szary','#9e9e9e'],['Czarny','#2d2d2d']]},
+  pastele:{name:'Pastele', price:20, colors:[['Pudrowy róż','#ffd1dc'],['Brzoskwinia','#ffe0b8'],['Wanilia','#fff6c2'],['Mięta','#c7f2d4'],['Niebo','#cfe6ff'],['Lawenda','#e3d1ff']]},
+  brokat:{name:'Brokat', price:35, colors:[['Złoto','url(#g-zloto)'],['Srebro','url(#g-srebro)'],['Tęcza','url(#g-tecza)'],['Ocean','url(#g-ocean)'],['Zachód słońca','url(#g-zachod)']]},
+  wzory:{name:'Wzory', price:40, colors:[['Cętki geparda','url(#p-cetki)'],['Paski zebry','url(#p-paski)'],['Groszki','url(#p-kropki)'],['Kratka','url(#p-kratka)'],['Serduszka','url(#p-serca)']]}
+};
+const FRAMES = {drewniana:{name:'Drewniana',price:0}, srebrna:{name:'Srebrna',price:20}, kwiatowa:{name:'Kwiatowa',price:25}, zlota:{name:'Złota',price:30}, teczowa:{name:'Tęczowa',price:35}, gepardzia:{name:'Gepardzia',price:40}};
+const WALLS = {
+  kremowa:{name:'Kremowa', price:0, bg:'#fdf3df'},
+  mietowa:{name:'Miętowa', price:15, bg:'#d4f5e9'},
+  rozowa:{name:'Różowa', price:15, bg:'#ffe0ec'},
+  blekitna:{name:'Błękitna', price:15, bg:'#dceefe'},
+  paski:{name:'W paski', price:25, bg:'repeating-linear-gradient(90deg,#fff3c4 0 34px,#ffe6a3 34px 68px)'},
+  cetki:{name:'W cętki', price:35, bg:'radial-gradient(circle at 30% 30%, #c08a3a 0 7px, transparent 8px) 0 0/46px 46px, radial-gradient(circle, #c08a3a 0 5px, transparent 6px) 23px 23px/46px 46px, #f7d58c'},
+  noc:{name:'Nocne niebo', price:40, bg:'radial-gradient(#fff 1.5px, transparent 2px) 0 0/30px 30px, radial-gradient(rgba(255,255,255,.6) 1px, transparent 1.5px) 15px 15px/30px 30px, linear-gradient(#2b2d6e,#5b3d8f)'}
+};
+const DECOR = {
+  roslina:{name:'Roślina', e:'🪴', price:10}, kwiaty:{name:'Kwiaty', e:'💐', price:12}, balony:{name:'Balony', e:'🎈', price:15},
+  mis:{name:'Miś', e:'🧸', price:20}, pluszak:{name:'Pluszowy gepard', e:'🐆', price:25}, kanapa:{name:'Kanapa', e:'🛋️', price:30},
+  waza:{name:'Waza', e:'🏺', price:35}, rzezba:{name:'Rzeźba', e:'🗿', price:45}, tecza:{name:'Tęcza', e:'🌈', price:50}
+};
+const GUESTS = [
+  {e:'🦒',n:'Pani Żyrafa'},{e:'🐘',n:'Pan Słoń'},{e:'🐶',n:'Piesek Burek'},{e:'🐱',n:'Kotka Mruczka'},{e:'🐮',n:'Krówka Mućka'},
+  {e:'🦁',n:'Pan Lew'},{e:'🐰',n:'Króliczek Kicek'},{e:'🐼',n:'Panda Pola'},{e:'🦊',n:'Lisek Rudek'},{e:'🐷',n:'Świnka Róża'},
+  {e:'🐆',n:'Gepard Gucio'},{e:'🐸',n:'Żabka Kumka'},{e:'🐨',n:'Koala Kuba'},{e:'🦓',n:'Zebra Zuzia'},{e:'🐧',n:'Pingwin Pik'}
+];
+const STICKERS = [
+  {id:'paint1',e:'🎨',n:'Pierwszy obraz',d:'Powieś pierwszy obraz',t:()=>S.paintedTotal>=1},
+  {id:'paint5',e:'🖼️',n:'Pięć obrazów',d:'Namaluj 5 obrazów',t:()=>S.paintedTotal>=5},
+  {id:'paint10',e:'🏛️',n:'Prawdziwa artystka',d:'Namaluj 10 obrazów',t:()=>S.paintedTotal>=10},
+  {id:'gepard',e:'🐆',n:'Miłośniczka gepardów',d:'Namaluj geparda',t:()=>(S.paintedPics.gepard||0)>=1},
+  {id:'allpics',e:'🐾',n:'Wszystkie zwierzaki',d:'Namaluj każde zwierzę',t:()=>Object.keys(PICS).every(k=>(S.paintedPics[k]||0)>=1)},
+  {id:'client1',e:'🤝',n:'Pierwszy klient',d:'Obsłuż gościa w Kasie',t:()=>S.clients>=1},
+  {id:'client10',e:'💼',n:'Dobra sprzedawczyni',d:'Obsłuż 10 gości',t:()=>S.clients>=10},
+  {id:'client25',e:'🌟',n:'Słynna galeria',d:'Obsłuż 25 gości',t:()=>S.clients>=25},
+  {id:'streak10',e:'🔥',n:'Seria 10',d:'10 dobrych odpowiedzi z rzędu',t:()=>S.bestStreak>=10},
+  {id:'streak25',e:'⚡',n:'Niepokonana',d:'25 dobrych odpowiedzi z rzędu',t:()=>S.bestStreak>=25},
+  {id:'shop1',e:'🛍️',n:'Pierwszy zakup',d:'Kup coś w Sklepie',t:()=>S.purchases>=1},
+  {id:'rich100',e:'💰',n:'Skarbonka',d:'Miej 100 zł w portfelu',t:()=>S.money>=100},
+  {id:'packs',e:'🌈',n:'Kolekcjonerka farb',d:'Zbierz wszystkie farby',t:()=>S.owned.packs.length>=Object.keys(PACKS).length},
+  {id:'add5',e:'➕',n:'Mistrzyni dodawania',d:'Dojdź do poziomu 5',t:()=>S.levels.add>=5},
+  {id:'sub5',e:'➖',n:'Mistrzyni odejmowania',d:'Dojdź do poziomu 5',t:()=>S.levels.sub>=5},
+  {id:'mul5',e:'✖️',n:'Mistrzyni mnożenia',d:'Dojdź do poziomu 5',t:()=>S.levels.mul>=5},
+  {id:'div5',e:'➗',n:'Mistrzyni dzielenia',d:'Dojdź do poziomu 5',t:()=>S.levels.div>=5}
+];
+
+/* ================== STAN ================== */
+function defaultState(){return {
+  name:'', avatar:'🐆', money:0,
+  owned:{pics:['gepard','kot'], packs:['podstawowe'], frames:['drewniana'], walls:['kremowa'], decor:[]},
+  wall:'kremowa', gallery:[], work:null,
+  levels:{add:1,sub:1,mul:1,div:1}, up:{add:0,sub:0,mul:0,div:0}, down:{add:0,sub:0,mul:0,div:0},
+  enabled:{add:true,sub:true,mul:true,div:true},
+  stats:{add:{a:0,c:0},sub:{a:0,c:0},mul:{a:0,c:0},div:{a:0,c:0}},
+  mistakes:[], streak:0, bestStreak:0, clients:0, purchases:0, paintedTotal:0, paintedPics:{}, stickers:[],
+  settings:{voice:false, sound:true}
+};}
+function merge(def,d){for(const k in d){if(def[k]&&typeof def[k]==='object'&&!Array.isArray(def[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))def[k]=merge(def[k],d[k]);else def[k]=d[k];}return def;}
+/* --- Gracze: każdy ma osobny zapis --- */
+const PROFILES_KEY='galeria-sztuki-gracze';
+const AVATARS=[['🐆','Gepard'],['🐱','Kotek'],['🐶','Piesek'],['🐮','Krówka'],['🦊','Lisek'],['🐰','Króliczek'],['🐼','Panda'],['🦁','Lew'],['🦄','Jednorożec'],['🐨','Koala'],['🐸','Żabka'],['🐧','Pingwin']];
+let curId=null;
+const saveKey=id=>SAVE_KEY+'-'+id;
+function loadProfiles(){
+  try{const d=JSON.parse(localStorage.getItem(PROFILES_KEY));if(d&&Array.isArray(d.list))return d;}catch(e){}
+  const p={list:[],last:null};
+  // przeniesienie zapisu z pierwszej wersji gry (bez graczy)
+  const old=localStorage.getItem(SAVE_KEY);
+  if(old){try{const o=JSON.parse(old),id='p'+Date.now();o.avatar=o.avatar||'🐆';
+    p.list.push({id,name:o.name||'Gracz',avatar:o.avatar});localStorage.setItem(saveKey(id),JSON.stringify(o));localStorage.removeItem(SAVE_KEY);p.last=id;}catch(e){}}
+  localStorage.setItem(PROFILES_KEY,JSON.stringify(p));
+  return p;
+}
+let PR=loadProfiles();
+function saveProfiles(){try{localStorage.setItem(PROFILES_KEY,JSON.stringify(PR));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(saveKey(curId)));if(d)return merge(defaultState(),d);}catch(e){}return defaultState();}
+let S = defaultState();
+function save(){
+  if(!curId)return;
+  try{localStorage.setItem(saveKey(curId),JSON.stringify(S));}catch(e){}
+  const p=PR.list.find(x=>x.id===curId);
+  if(p&&(p.name!==S.name||p.avatar!==S.avatar)){p.name=S.name;p.avatar=S.avatar;saveProfiles();}
+}
+
+/* ================== POMOCNICZE ================== */
+const $=s=>document.querySelector(s);
+const main=$('#main');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function pl(n,one,few,many){if(n===1)return one;const d=n%10,h=n%100;return(d>=2&&d<=4&&(h<12||h>14))?few:many;}
+const zl=n=>`${n} zł`;
+function calc(a,op,b){return op==='add'?a+b:op==='sub'?a-b:op==='mul'?a*b:a/b;}
+function stripTags(h){const d=document.createElement('div');d.innerHTML=h;return d.textContent;}
+
+function toast(html,ms=2600){const t=document.createElement('div');t.className='toast';t.innerHTML=html;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),ms);}
+function confetti(n=80){const cols=['#ff7a59','#ffd93b','#7c5cff','#2fb36d','#ff8fb1','#8fd3fe'];for(let i=0;i<n;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=pick(cols);c.style.animationDuration=(1.8+Math.random()*1.8)+'s';c.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4500);}}
+
+let actx;
+function sfx(type){
+  if(!S.settings.sound)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const notes={ok:[523,659,784],bad:[330,262],pop:[700],coin:[988,1319],win:[523,659,784,1047]}[type]||[600];
+    notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type==='bad'?'triangle':'sine';o.frequency.value=f;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+i*.11;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(type==='bad'?.12:.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.start(t);o.stop(t+.3);});
+  }catch(e){}
+}
+function speak(text){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  text=text.replace(/(\d+)\s*zł/g,(m,n)=>n+' '+pl(+n,'złoty','złote','złotych')).replace(/[−-]/g,' minus ').replace(/×/g,' razy ').replace(/ : /g,' podzielić przez ').replace(/=\s*\?/g,' ile to jest?');
+  const u=new SpeechSynthesisUtterance(text);u.lang='pl-PL';u.rate=.9;
+  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('pl'));if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+
+function updateHeader(){
+  $('#nm').textContent=S.name||'';
+  $('#wallet').textContent='💰 '+zl(S.money);
+  $('#voiceBtn').textContent=S.settings.voice?'🗣️ Lektor: wł.':'🔇 Lektor: wył.';
+  $('#avBtn').textContent=S.avatar||'🐆';
+  $('#whoBtn').style.display=curId?'':'none';
+}
+function addMoney(n){S.money+=n;save();updateHeader();const w=$('#wallet');w.classList.add('bump');setTimeout(()=>w.classList.remove('bump'),250);sfx('coin');checkStickers();}
+
+/* ================== ZADANIA ================== */
+function mulPair(L){
+  let a,b;
+  if(L<=1){a=pick([2,10]);b=rnd(1,5);}
+  else if(L===2){a=pick([2,5,10]);b=rnd(1,10);}
+  else if(L===3){a=rnd(2,5);b=rnd(2,5);}
+  else if(L===4){a=rnd(2,5);b=rnd(2,10);}
+  else{a=rnd(2,10);b=rnd(2,10);}
+  return Math.random()<.5?[a,b]:[b,a];
+}
+function genProblem(op,L){
+  let a,b;
+  if(op==='add'){
+    if(L<=1){a=rnd(1,8);b=rnd(1,10-a);}
+    else if(L===2){a=rnd(2,15);b=rnd(1,20-a);}
+    else if(L===3){a=rnd(5,9);b=rnd(11-a,9);if(Math.random()<.5)[a,b]=[b,a];}
+    else if(L===4){a=rnd(10,40);b=rnd(2,50-a);}
+    else{a=rnd(15,80);b=rnd(5,100-a);}
+  }else if(op==='sub'){
+    if(L<=1){a=rnd(3,10);b=rnd(1,a-1);}
+    else if(L===2){a=rnd(12,20);b=rnd(1,Math.max(1,a-10));}
+    else if(L===3){a=rnd(11,18);b=rnd((a%10)+1,9);}
+    else if(L===4){a=rnd(20,50);b=rnd(3,a-5);}
+    else{a=rnd(30,100);b=rnd(6,a-5);}
+  }else if(op==='mul'){[a,b]=mulPair(L);}
+  else{let [x,y]=mulPair(L);if(x===1)[x,y]=[y,x];a=x*y;b=x;}
+  return {a,op,b,ans:calc(a,op,b)};
+}
+function enabledOps(){const o=Object.keys(S.enabled).filter(k=>S.enabled[k]);return o.length?o:['add'];}
+function pickOp(){
+  const ops=enabledOps();
+  const w=ops.map(o=>{const s=S.stats[o];const acc=s.a<5?.7:s.c/s.a;return 1+2*(1-acc);});
+  let r=Math.random()*w.reduce((x,y)=>x+y,0);
+  for(let i=0;i<ops.length;i++){r-=w[i];if(r<=0)return ops[i];}
+  return ops[0];
+}
+function record(p,ok,given,adaptive){
+  const op=p.op,st=S.stats[op];st.a++;if(ok)st.c++;
+  if(ok){S.streak++;S.bestStreak=Math.max(S.bestStreak,S.streak);}
+  else{S.streak=0;S.mistakes.unshift({t:`${p.a} ${SYM[op]} ${p.b} = ${p.ans}`,g:given,d:Date.now()});S.mistakes=S.mistakes.slice(0,20);}
+  if(adaptive){
+    if(ok){S.up[op]++;S.down[op]=0;if(S.up[op]>=4&&S.levels[op]<5){S.levels[op]++;S.up[op]=0;setTimeout(()=>toast(`⬆️ ${OPNAME[op]}: poziom ${S.levels[op]}! Brawo!`),900);}}
+    else{S.down[op]++;S.up[op]=0;if(S.down[op]>=2&&S.levels[op]>1){S.levels[op]--;S.down[op]=0;}}
+  }
+  save();checkStickers();
+}
+const PRAISE=['Brawo! 🎉','Super! ⭐','Świetnie! 🌟','Ekstra! 💖','Wspaniale! 🐆','Mistrzyni! 🏆','Tak jest! 🎨'];
+
+function dots(n,cls=''){return Array.from({length:n},()=>`<span class="dot ${cls}"></span>`).join('');}
+function hintHTML(p){
+  const {a,b,op,ans}=p;
+  if(op==='add'){
+    if(a+b<=20)return `<p>Policz wszystkie kropki – czerwone i niebieskie:</p><div class="dots">${dots(a)}${dots(b,'b')}</div>`;
+    const t=Math.floor(b/10)*10,u=b%10;
+    if(t===0)return `<p>Doliczaj od <b>${a}</b>: ${a+1}, ${a+2}, … – zrób <b>${b}</b> ${pl(b,'krok','kroki','kroków')}.</p>`;
+    if(u===0)return `<p>Dodaj same dziesiątki: ${a} + ${t} – to tak, jakby dodać ${t/10} ${pl(t/10,'dziesiątkę','dziesiątki','dziesiątek')}.</p>`;
+    return `<p>Rozbij <b>${b}</b> na <b>${t}</b> i <b>${u}</b>:</p><p class="steps">${a} + ${t} = <b>${a+t}</b></p><p class="steps">${a+t} + ${u} = <b>?</b></p>`;
+  }
+  if(op==='sub'){
+    let h='';
+    if(a<=20)h+=`<p>Masz <b>${a}</b> ${pl(a,'kropkę','kropki','kropek')}. Skreślamy <b>${b}</b>. Ile zostało?</p><div class="dots">${dots(a-b)}${dots(b,'x')}</div>`;
+    else{const t=Math.floor(b/10)*10,u=b%10;
+      if(t===0)h+=`<p>Odliczaj wstecz od <b>${a}</b>: ${a-1}, ${a-2}, … – zrób <b>${b}</b> ${pl(b,'krok','kroki','kroków')}.</p>`;
+      else if(u===0)h+=`<p>Odejmij same dziesiątki: ${t/10} ${pl(t/10,'dziesiątkę','dziesiątki','dziesiątek')} mniej.</p>`;
+      else h+=`<p>Rozbij <b>${b}</b> na <b>${t}</b> i <b>${u}</b>:</p><p class="steps">${a} − ${t} = <b>${a-t}</b></p><p class="steps">${a-t} − ${u} = <b>?</b></p>`;}
+    if(ans<=10&&ans>0)h+=`<p>💡 Albo doliczaj od mniejszej liczby do większej: <b>${b}</b> → ${Array.from({length:ans},(_,i)=>b+1+i).join(', ')}. Ile kroków?</p>`;
+    return h;
+  }
+  if(op==='mul'){
+    let h=`<p><b>${a}</b> ${pl(a,'rząd','rzędy','rzędów')} po <b>${b}</b> ${pl(b,'kropce','kropki','kropek')}. Policz wszystkie!</p><div class="mgrid" style="grid-template-columns:repeat(${b},14px)">${dots(a*b,'g')}</div>`;
+    if(a<=6&&a>1)h+=`<p>Albo dodawaj: ${Array(a).fill(b).join(' + ')} = ?</p>`;
+    return h;
+  }
+  return `<p>Rozdziel <b>${a}</b> ${pl(a,'kropkę','kropki','kropek')} po równo do <b>${b}</b> ${pl(b,'koszyka','koszyków','koszyków')}. Ile jest w jednym koszyku?</p><div class="baskets">${Array(b).fill(`<div class="basket">${dots(ans,'g')}</div>`).join('')}</div><p>Albo pomyśl: ${b} × ? = ${a}</p>`;
+}
+
+/* Okno z zadaniem i klawiaturą */
+function openProblem(p,opts={}){
+  const {prompt='',onSolved,adaptive=true,onClose}=opts;
+  let input='',wrong=0,recorded=false,solved=false;
+  const ov=document.createElement('div');ov.className='overlay';
+  ov.innerHTML=`<div class="modal pop">
+    <button class="close" title="Zamknij">✕</button>
+    <div class="prompt">${prompt}</div>
+    <div class="eq"><span>${p.a} ${SYM[p.op]} ${p.b} =</span><span class="answer">?</span><button class="speak" title="Przeczytaj">🔊</button></div>
+    <div class="feedback"></div>
+    <div class="hint"></div>
+    <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok">✔</button></div>
+    <div class="center"><button class="btn gray sm hintbtn">💡 Podpowiedź</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  const ansEl=ov.querySelector('.answer'),fb=ov.querySelector('.feedback'),hint=ov.querySelector('.hint'),modal=ov.querySelector('.modal');
+  const upd=()=>ansEl.textContent=input||'?';
+  const sayIt=()=>speak(stripTags(prompt)+'. '+`${p.a} ${SYM[p.op]} ${p.b} = ?`);
+  function close(){document.removeEventListener('keydown',onKey);ov.remove();}
+  function showHint(){hint.innerHTML=hintHTML(p);}
+  function check(){
+    if(!input||solved)return;
+    const v=+input;
+    if(v===p.ans){
+      solved=true;if(!recorded){record(p,true,v,adaptive);recorded=true;}
+      sfx('ok');ansEl.classList.add('right');fb.innerHTML=`<span class="good">${pick(PRAISE)}</span>`;
+      setTimeout(()=>{close();onSolved&&onSolved();},950);
+    }else{
+      if(!recorded){record(p,false,v,adaptive);recorded=true;}
+      wrong++;sfx('bad');input='';upd();
+      modal.classList.remove('shake');void modal.offsetWidth;modal.classList.add('shake');
+      fb.innerHTML=wrong>=3?`Prawidłowa odpowiedź to <b>${p.ans}</b>. Wpisz ją, żeby zapamiętać 🙂`:(wrong===1?'Jeszcze nie… Spójrz na podpowiedź 👇':'Prawie! Spróbuj jeszcze raz 💪');
+      showHint();
+    }
+  }
+  function press(k){if(solved)return;if(k==='del')input=input.slice(0,-1);else if(k==='ok'){check();return;}else if(input.length<4)input+=k;sfx('pop');upd();}
+  function onKey(e){if(e.key>='0'&&e.key<='9')press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='Enter')press('ok');else if(e.key==='Escape'){close();onClose&&onClose();}}
+  ov.querySelectorAll('.keypad button').forEach(b=>b.onclick=()=>press(b.dataset.k));
+  ov.querySelector('.close').onclick=()=>{close();onClose&&onClose();};
+  ov.querySelector('.hintbtn').onclick=showHint;
+  ov.querySelector('.speak').onclick=sayIt;
+  document.addEventListener('keydown',onKey);
+  if(S.settings.voice)sayIt();
+}
+
+function openModal(html){
+  const ov=document.createElement('div');ov.className='overlay';
+  ov.innerHTML=`<div class="modal pop"><button class="close">✕</button>${html}</div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('.close').onclick=()=>ov.remove();
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  return ov;
+}
+
+/* ================== NAKLEJKI ================== */
+function checkStickers(){
+  STICKERS.forEach(s=>{
+    if(!S.stickers.includes(s.id)&&s.t()){
+      S.stickers.push(s.id);save();
+      setTimeout(()=>{toast(`<b>Nowa naklejka!</b> ${s.e} ${s.n}`,3500);confetti(60);sfx('win');},600);
+    }
+  });
+}
+
+/* ================== RYSUNKI ================== */
+function svgPic(id,colors={},interactive=false){
+  const p=PICS[id];
+  return `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" class="${interactive?'interactive':''}">${p.regions.map(([rid,mk,sw])=>`<g class="region" data-id="${rid}" fill="${colors[rid]||'#ffffff'}" stroke="#3a3040" stroke-width="${sw||3}" stroke-linejoin="round">${mk}</g>`).join('')}<g pointer-events="none">${p.decor}</g></svg>`;
+}
+function swatchSVG(fill){return `<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="${fill}"/></svg>`;}
+
+/* ================== NAWIGACJA ================== */
+let screen='gallery',parentOk=false;
+function go(s){
+  if(s==='parent'&&!parentOk){parentGate(()=>{parentOk=true;go('parent');});return;}
+  screen=s;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.s===s));
+  ({gallery:renderGallery,studio:renderStudio,kasa:renderKasa,shop:renderShop,stickers:renderStickers,parent:renderParent})[s]();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.s));
+$('#voiceBtn').onclick=()=>{S.settings.voice=!S.settings.voice;save();updateHeader();if(S.settings.voice)speak('Lektor włączony');};
+
+/* ================== GALERIA ================== */
+function renderGallery(){
+  const decor=S.owned.decor;
+  const decorHTML=decor.map((d,i)=>`<div class="decor-item" style="left:${(100/(decor.length+1))*(i+1)}%">${DECOR[d].e}</div>`).join('');
+  main.innerHTML=`<div class="gal-head"><h2>🏛️ Moja galeria</h2><div>${S.owned.walls.length>1?'<button class="btn purple sm" id="wallBtn">🖌️ Zmień ścianę</button>':''}</div></div>
+  <div class="room"><div class="wall" style="background:${WALLS[S.wall].bg}">
+  ${S.gallery.length?`<div class="paintings">${S.gallery.map(p=>`<div class="hang"><div class="nail"></div><div class="painting frame-${p.frame}" data-uid="${p.uid}">${svgPic(p.pic,p.colors)}</div><div class="plate">${PICS[p.pic].name}</div></div>`).join('')}</div>`
+  :`<div class="empty">Twoja galeria jest jeszcze pusta.<br>Idź do <b>Pracowni</b> i namaluj pierwszy obraz! 🎨<br><br><button class="btn" id="toStudio">🎨 Do Pracowni</button></div>`}
+  </div><div class="floor"></div>${decorHTML}</div>
+  ${S.gallery.length?'<p class="small center">Kliknij obraz, żeby zmienić ramkę. Goście w <b>Kasie</b> kupują kopie twoich obrazów!</p>':''}`;
+  const ts=$('#toStudio');if(ts)ts.onclick=()=>go('studio');
+  const wb=$('#wallBtn');if(wb)wb.onclick=chooseWall;
+  main.querySelectorAll('.painting').forEach(el=>el.onclick=()=>paintingModal(+el.dataset.uid));
+}
+function chooseWall(){
+  const ov=openModal(`<h2>🖌️ Wybierz ścianę</h2><div class="wall-pick">${S.owned.walls.map(w=>`<button data-w="${w}" class="${S.wall===w?'sel':''}" style="background:${WALLS[w].bg}"><span style="background:#fff;border-radius:6px;padding:0 4px">${WALLS[w].name}</span></button>`).join('')}</div>`);
+  ov.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.wall=b.dataset.w;save();ov.remove();renderGallery();sfx('pop');});
+}
+function paintingModal(uid){
+  const p=S.gallery.find(x=>x.uid===uid);if(!p)return;
+  const ov=openModal(`<h2>${PICS[p.pic].name}</h2>
+    <div class="big-painting"><div class="painting frame-${p.frame}" id="bigP">${svgPic(p.pic,p.colors)}</div></div>
+    <h3>Ramka</h3><div class="frame-pick">${S.owned.frames.map(f=>`<button data-f="${f}" class="${p.frame===f?'sel':''}"><div class="frame-sample frame-${f}"></div>${FRAMES[f].name}</button>`).join('')}</div>
+    ${S.owned.frames.length<2?'<p class="small center">Nowe ramki kupisz w Sklepie 🛍️</p>':''}
+    <div class="center" style="margin-top:14px"><button class="btn gray sm" id="delP">🗑️ Zdejmij ze ściany</button></div>`);
+  ov.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{p.frame=b.dataset.f;save();ov.querySelector('#bigP').className='painting frame-'+p.frame;ov.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('sel',x===b));renderGallery();sfx('pop');});
+  ov.querySelector('#delP').onclick=()=>{if(confirm('Na pewno zdjąć ten obraz ze ściany? Zniknie z galerii.')){S.gallery=S.gallery.filter(x=>x.uid!==uid);save();ov.remove();renderGallery();}};
+}
+
+/* ================== PRACOWNIA ================== */
+let selColor='#e74c3c';
+function renderStudio(){
+  if(!S.work){
+    main.innerHTML=`<h2>🎨 Pracownia – wybierz obrazek</h2><p class="small">Każda część obrazka to jedno zadanie. Za każde zadanie dostajesz 1 zł, a za skończony obraz +5 zł!</p>
+    <div class="pick-grid">${Object.entries(PICS).map(([id,p])=>{const own=S.owned.pics.includes(id);return `<div class="pick ${own?'':'locked'}" data-id="${id}">${svgPic(id)}<div class="pick-name">${own?'':'🔒 '}${p.name}</div>${own?`<div class="small">${p.regions.length} części</div>`:'<div class="small">Kup w Sklepie</div>'}</div>`;}).join('')}</div>`;
+    main.querySelectorAll('.pick').forEach(el=>el.onclick=()=>{const id=el.dataset.id;if(!S.owned.pics.includes(id)){toast('Ten obrazek kupisz w Sklepie 🛍️');return;}S.work={pic:id,colors:{}};save();renderStudio();});
+    return;
+  }
+  const pic=PICS[S.work.pic],total=pic.regions.length,done=Object.keys(S.work.colors).length;
+  main.innerHTML=`<div class="studio">
+    <div class="card"><h3>Farby</h3>
+      <div class="current-color"><span class="swatch">${swatchSVG(selColor)}</span><span class="small">Wybrana farba</span></div>
+      ${S.owned.packs.map(pk=>`<div class="pal-title">${PACKS[pk].name}</div><div class="swatches">${PACKS[pk].colors.map(([n,f])=>`<button class="swatch ${f===selColor?'sel':''}" data-fill="${f}" title="${n}">${swatchSVG(f)}</button>`).join('')}</div>`).join('')}
+      ${S.owned.packs.length<Object.keys(PACKS).length?'<p class="small">Więcej farb (brokat, cętki!) w Sklepie 🛍️</p>':''}
+    </div>
+    <div class="card canvas">${svgPic(S.work.pic,S.work.colors,true)}</div>
+    <div class="card"><h3>${pic.name}</h3>
+      <div class="progress"><div style="width:${done/total*100}%"></div></div>
+      <p><b>${done} / ${total}</b> części</p>
+      <p class="small">1. Wybierz farbę.<br>2. Kliknij część obrazka.<br>3. Rozwiąż zadanie – i część się pomaluje!<br><br>Pomalowaną część możesz przemalować bez zadania.</p>
+      <button class="btn green" id="hang" ${done<total?'disabled':''}>🖼️ Powieś w galerii</button>
+      <button class="btn gray sm" id="abandon">↩️ Inny obrazek</button>
+    </div></div>`;
+  main.querySelectorAll('.swatch[data-fill]').forEach(b=>b.onclick=()=>{selColor=b.dataset.fill;sfx('pop');renderStudio();});
+  main.querySelectorAll('.canvas .region').forEach(g=>g.addEventListener('click',()=>{
+    const rid=g.dataset.id;
+    if(S.work.colors[rid]){S.work.colors[rid]=selColor;save();g.setAttribute('fill',selColor);sfx('pop');return;}
+    const op=pickOp(),p=genProblem(op,S.levels[op]);
+    openProblem(p,{prompt:'Rozwiąż zadanie, a ta część się pomaluje 🎨',onSolved:()=>{
+      S.work.colors[rid]=selColor;save();addMoney(1);renderStudio();
+      const el=main.querySelector(`.canvas .region[data-id="${rid}"]`);if(el)el.classList.add('flash');
+      if(Object.keys(S.work.colors).length===total){confetti(50);sfx('win');toast('Obraz gotowy! Możesz jeszcze coś przemalować albo <b>powiesić go w galerii</b> 🖼️',3500);}
+    }});
+  }));
+  $('#hang').onclick=()=>{
+    S.gallery.push({uid:Date.now(),pic:S.work.pic,colors:S.work.colors,frame:'drewniana'});
+    S.paintedTotal++;S.paintedPics[S.work.pic]=(S.paintedPics[S.work.pic]||0)+1;S.work=null;save();
+    addMoney(5);confetti(100);sfx('win');toast('🖼️ Twój obraz wisi w galerii! <b>+5 zł</b>',3200);go('gallery');
+  };
+  $('#abandon').onclick=()=>{if(done===0||confirm('Zacząć inny obrazek? Ten zostanie wymazany.')){S.work=null;save();renderStudio();}};
+}
+
+/* ================== KASA (goście) ================== */
+let visitor=null;
+function newVisitor(){
+  const kinds=[];
+  if(S.enabled.sub)kinds.push('change','change');
+  if(S.enabled.add)kinds.push('total');
+  if(S.enabled.mul)kinds.push('multi');
+  if(S.enabled.div)kinds.push('split');
+  if(!kinds.length)kinds.push('change');
+  const kind=pick(kinds),painting=pick(S.gallery),title=PICS[painting.pic].name,g=pick(GUESTS);
+  const v={kind,painting,title,g,group:1,step:1};
+  if(kind==='change'){
+    const L=S.levels.sub;let P,p;
+    if(L<=1){P=10;p=rnd(2,9);}else if(L===2){P=20;p=rnd(11,19);}else if(L===3){P=20;p=rnd(5,15);}else if(L===4){P=50;p=rnd(12,48);}else{P=100;p=rnd(15,95);}
+    v.say=`Dzień dobry! Chcę kupić kopię obrazu „${title}”.`;
+    v.q=`Kopia kosztuje <span class="price-tag">${zl(p)}</span>. ${g.n} płaci banknotem <span class="note">💵 ${zl(P)}</span>.<br><b>Ile reszty musisz wydać?</b>`;
+    v.nums=[P,p];v.exp={a:P,op:'sub',b:p};v.earn=p;
+    v.opHint=`Reszta to to, co <b>zostaje</b>, gdy od pieniędzy gościa zabierzesz cenę. Zabieramy – czyli <b>odejmujemy ( − )</b>.`;
+    v.orderHint=`Prawie! Zaczynamy od <b>większej</b> kwoty – od tego, co dał gość (${zl(P)}). Od niej odejmujemy cenę (${zl(p)}).`;
+  }else if(kind==='total'){
+    let pr;do{pr=genProblem('add',S.levels.add);}while(pr.a<1||pr.b<1||pr.a===pr.b);
+    if(pr.a<pr.b)[pr.a,pr.b]=[pr.b,pr.a];
+    v.say=`Dzień dobry! Poproszę dużą i małą kopię obrazu „${title}”.`;
+    v.q=`Duża kopia kosztuje <span class="price-tag">${zl(pr.a)}</span>, a mała <span class="price-tag">${zl(pr.b)}</span>.<br><b>Ile ${g.n} zapłaci razem?</b>`;
+    v.nums=[pr.a,pr.b];v.exp={a:pr.a,op:'add',b:pr.b};v.earn=pr.a+pr.b;
+    v.opHint=`Łączymy dwie ceny razem – to <b>dodawanie ( + )</b>.`;
+  }else if(kind==='multi'){
+    let c,pr,n=0;do{[c,pr]=mulPair(S.levels.mul);n++;}while((c<2||pr<2||c>10)&&n<50);
+    if(c<2)c=2;if(pr<1)pr=2;
+    v.say=`Dzień dobry! Chcę kupić ${c} ${pl(c,'kopię','kopie','kopii')} obrazu „${title}”.`;
+    v.q=`Jedna kopia kosztuje <span class="price-tag">${zl(pr)}</span>.<br><b>Ile ${g.n} zapłaci za ${c} ${pl(c,'kopię','kopie','kopii')}?</b>`;
+    v.nums=[c,pr];v.exp={a:c,op:'mul',b:pr};v.earn=c*pr;
+    v.opHint=`${c} razy ta sama cena – to <b>mnożenie ( × )</b>. (Możesz też dodawać: ${pr} + ${pr} + …)`;
+  }else{
+    let x,y,n=0;do{[x,y]=mulPair(S.levels.div);n++;}while((x<2||x>6)&&n<80);
+    if(x<2||x>6){x=2;y=Math.max(2,y);}
+    const total=x*y;v.group=x;
+    v.say=`Dzień dobry! Jest nas ${x}. Kupujemy razem jedną kopię obrazu „${title}”.`;
+    v.q=`Kopia kosztuje <span class="price-tag">${zl(total)}</span>. Goście płacą <b>po równo</b>.<br><b>Ile zapłaci każdy z nich?</b>`;
+    v.nums=[total,x];v.exp={a:total,op:'div',b:x};v.earn=total;
+    v.opHint=`Dzielimy pieniądze <b>po równo</b> – to <b>dzielenie ( : )</b>.`;
+    v.orderHint=`Prawie! Najpierw piszemy, <b>ile pieniędzy dzielimy</b> (${zl(total)}), a potem <b>na ile osób</b> (${x}).`;
+  }
+  return v;
+}
+function renderKasa(){
+  if(!S.gallery.length){main.innerHTML=`<h2>🛒 Kasa</h2><div class="empty">Goście przychodzą kupować <b>kopie twoich obrazów</b>.<br>Najpierw powieś obraz w galerii!<br><br><button class="btn" id="toStudio">🎨 Do Pracowni</button></div>`;$('#toStudio').onclick=()=>go('studio');return;}
+  if(!visitor||!S.gallery.includes(visitor.painting))visitor=newVisitor();
+  const v=visitor,emo=v.g.e.repeat(v.group);
+  main.innerHTML=`<h2>🛒 Kasa – obsłuż gościa</h2><div class="kasa">
+    <div class="card visitor">
+      <div class="guest-emoji ${v.group>1?'many':''}">${emo}</div>
+      <div class="guest-name">${v.group>1?'Goście':v.g.n}</div>
+      <div class="bubble">${v.say} <button class="speak" id="sayV" style="font-size:16px">🔊</button></div>
+      <div class="thumb-wrap"><div class="painting frame-${v.painting.frame}">${svgPic(v.painting.pic,v.painting.colors)}</div></div>
+    </div>
+    <div class="card" id="task"></div></div>`;
+  $('#sayV').onclick=()=>speak(v.say+' '+stripTags(v.q));
+  if(S.settings.voice)speak(v.say+' '+stripTags(v.q));
+  renderTask();
+}
+function renderTask(){
+  const v=visitor,task=$('#task');
+  if(v.step===3){
+    task.innerHTML=`<div class="center"><div style="font-size:70px">💖</div><h2>„Dziękuję! Piękny obraz!”</h2><p class="q">Zarobiłaś <b>${zl(v.earn)}</b>!</p><button class="btn green" id="nextV">Następny gość ➡️</button></div>`;
+    $('#nextV').onclick=()=>{visitor=newVisitor();renderKasa();};return;
+  }
+  task.innerHTML=`<p class="q">${v.q}</p>
+    <span class="step-title">Krok 1: Ułóż działanie</span>
+    <p class="small">Przeciągnij liczby i znak do okienek (albo po prostu je klikaj). Kliknij okienko, żeby je opróżnić.</p>
+    <div class="slots"><div class="slot num" data-i="0"></div><div class="slot op" data-i="1"></div><div class="slot num" data-i="2"></div><span class="eqsign">= ?</span></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="feedback" id="eqFb"></div>
+    <div class="center"><button class="btn green" id="checkEq">Sprawdź działanie ✔</button></div>`;
+  setupBuilder(v);
+}
+function setupBuilder(v){
+  const tiles=[...v.nums.map(n=>({val:n,type:'num',used:false})),...['add','sub','mul','div'].map(o=>({val:o,type:'op'}))];
+  const slots=[null,null,null];
+  const order=[...shuffle([0,1]),2,3,4,5];
+  const tilesEl=$('#tiles'),fb=$('#eqFb');
+  const label=t=>t.type==='op'?SYM[t.val]:t.val;
+  tilesEl.innerHTML=order.map(i=>`<button class="tile ${tiles[i].type}" data-ti="${i}">${label(tiles[i])}</button>`).join('');
+  const slotEls=[...document.querySelectorAll('.slot')];
+  function renderSlots(){
+    slotEls.forEach((el,i)=>{el.textContent=slots[i]?label(slots[i]):'';el.classList.toggle('filled',!!slots[i]);});
+    tilesEl.querySelectorAll('.tile').forEach(b=>b.classList.toggle('used',!!tiles[+b.dataset.ti].used));
+  }
+  function unplace(si){const s=slots[si];if(!s)return;if(s.type==='num')tiles[s.ti].used=false;slots[si]=null;renderSlots();}
+  function place(ti,si){
+    const t=tiles[ti],need=si===1?'op':'num';
+    if(t.type!==need){const el=slotEls[si];el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');fb.innerHTML=need==='op'?'W środkowe okienko wstawiamy <b>znak</b> (+ − × :).':'Tu pasuje <b>liczba</b>.';return;}
+    if(t.used)return;
+    unplace(si);slots[si]={...t,ti};if(t.type==='num')t.used=true;fb.innerHTML='';renderSlots();sfx('pop');
+  }
+  slotEls.forEach((el,i)=>el.onclick=()=>unplace(i));
+  tilesEl.querySelectorAll('.tile').forEach(el=>{
+    el.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      const ti=+el.dataset.ti;if(tiles[ti].used)return;
+      const sx=e.clientX,sy=e.clientY;let ghost=null;
+      const move=ev=>{
+        if(!ghost&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){ghost=el.cloneNode(true);ghost.classList.add('ghost');document.body.appendChild(ghost);}
+        if(ghost){ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';}
+      };
+      const up=ev=>{
+        window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);
+        if(ghost){ghost.remove();const t=document.elementFromPoint(ev.clientX,ev.clientY);const sl=t&&t.closest('.slot');if(sl)place(ti,+sl.dataset.i);}
+        else{const si=tiles[ti].type==='op'?1:(slots[0]==null?0:(slots[2]==null?2:-1));if(si>=0)place(ti,si);}
+      };
+      window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);
+    });
+  });
+  $('#checkEq').onclick=()=>{
+    if(slots.some(s=>!s)){fb.innerHTML='Uzupełnij wszystkie trzy okienka 🙂';return;}
+    const [x,o,y]=[slots[0].val,slots[1].val,slots[2].val],e=v.exp,comm=e.op==='add'||e.op==='mul';
+    if(o!==e.op){sfx('bad');fb.innerHTML='🤔 '+v.opHint;return;}
+    const ok=(x===e.a&&y===e.b)||(comm&&x===e.b&&y===e.a);
+    if(!ok){sfx('bad');fb.innerHTML='🤔 '+(v.orderHint||'Sprawdź liczby jeszcze raz.');return;}
+    sfx('ok');fb.innerHTML='<span class="good">Świetnie! Dobre działanie 👍</span>';
+    const p={a:x,op:o,b:y,ans:calc(x,o,y)};
+    const solve=()=>openProblem(p,{prompt:'<span class="step-title">Krok 2: Policz!</span><br>'+v.q,onSolved:()=>{
+      v.step=3;S.clients++;save();addMoney(v.earn);confetti(60);renderTask();
+    }});
+    setTimeout(()=>{
+      $('#checkEq').outerHTML='<button class="btn purple" id="calcBtn">Krok 2: Policz 🧮</button>';
+      $('#calcBtn').onclick=solve;
+      tilesEl.querySelectorAll('.tile').forEach(b=>b.disabled=true);
+      solve();
+    },700);
+  };
+}
+
+/* ================== SKLEP ================== */
+function shopData(){
+  return [
+    {name:'🖼️ Nowe obrazki do malowania',items:Object.entries(PICS).filter(([,p])=>p.price>0).map(([id,p])=>({type:'pics',id,name:p.name,price:p.price,prev:svgPic(id)}))},
+    {name:'🎨 Farby',items:Object.entries(PACKS).filter(([,p])=>p.price>0).map(([id,p])=>({type:'packs',id,name:p.name,price:p.price,prev:`<div class="mini-sw">${p.colors.slice(0,6).map(([,f])=>`<span>${swatchSVG(f)}</span>`).join('')}</div>`}))},
+    {name:'🖼️ Ramki',hint:'Ramkę zmienisz, klikając obraz w galerii.',items:Object.entries(FRAMES).filter(([,f])=>f.price>0).map(([id,f])=>({type:'frames',id,name:f.name,price:f.price,prev:`<div class="frame-sample frame-${id}" style="width:56px;height:56px"></div>`}))},
+    {name:'🏛️ Ściany galerii',items:Object.entries(WALLS).filter(([,w])=>w.price>0).map(([id,w])=>({type:'walls',id,name:w.name,price:w.price,prev:`<div class="wall-sample" style="background:${w.bg}"></div>`}))},
+    {name:'🪴 Dekoracje',items:Object.entries(DECOR).map(([id,d])=>({type:'decor',id,name:d.name,price:d.price,prev:d.e}))}
+  ];
+}
+function renderShop(){
+  const data=shopData();
+  main.innerHTML=`<h2>🛍️ Sklep</h2><p class="q">Masz <b>${zl(S.money)}</b>. Przy zakupie policz, ile pieniędzy ci zostanie!</p>`+
+  data.map(c=>`<div class="card shop-cat"><h3>${c.name}</h3>${c.hint?`<p class="small">${c.hint}</p>`:''}<div class="shop-grid">${c.items.map(it=>{
+    const own=S.owned[it.type].includes(it.id);
+    let act;
+    if(own)act=it.type==='walls'?(S.wall===it.id?'<div class="tag">Na ścianie ✔</div>':`<button class="btn sm purple" data-set="${it.id}">Ustaw</button>`):'<div class="tag">Masz ✔</div>';
+    else act=`<button class="btn sm" data-buy="${it.type}:${it.id}">${zl(it.price)}</button>`;
+    return `<div class="shop-item ${own?'owned':''}"><div class="prev">${it.prev}</div><div>${it.name}</div>${act}</div>`;
+  }).join('')}</div></div>`).join('');
+  main.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{S.wall=b.dataset.set;save();sfx('pop');renderShop();toast('Nowa ściana w galerii! 🏛️');});
+  main.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
+    const [type,id]=b.dataset.buy.split(':');
+    const it=data.flatMap(c=>c.items).find(x=>x.type===type&&x.id===id);
+    buy(it);
+  });
+}
+function buy(it){
+  if(S.money<it.price){toast(`Brakuje ci jeszcze <b>${zl(it.price-S.money)}</b> 🙂<br>Pomaluj obrazek albo obsłuż gości w Kasie!`,3500);return;}
+  const finish=()=>{
+    S.money-=it.price;S.owned[it.type].push(it.id);S.purchases++;
+    if(it.type==='walls')S.wall=it.id;
+    save();updateHeader();sfx('win');confetti(40);
+    toast(`Kupione: <b>${it.name}</b>! 🎉`+(it.type==='pics'?' Nowy obrazek czeka w Pracowni.':''));
+    checkStickers();renderShop();
+  };
+  if(S.money>100){finish();return;}
+  openProblem({a:S.money,op:'sub',b:it.price,ans:S.money-it.price},{adaptive:false,prompt:`Masz <b>${zl(S.money)}</b>. „${it.name}” kosztuje <b>${zl(it.price)}</b>.<br>Ile pieniędzy zostanie ci po zakupie?`,onSolved:finish});
+}
+
+/* ================== NAKLEJKI ================== */
+function renderStickers(){
+  main.innerHTML=`<h2>⭐ Moje naklejki (${S.stickers.length}/${STICKERS.length})</h2><div class="sticker-grid">${STICKERS.map(s=>{const has=S.stickers.includes(s.id);return `<div class="sticker ${has?'':'locked'}"><div class="e">${s.e}</div><div class="n">${has?s.n:'???'}</div><div class="d">${s.d}</div></div>`;}).join('')}</div>`;
+}
+
+/* ================== PANEL RODZICA ================== */
+function parentGate(cb){
+  const a=rnd(12,19),b=rnd(6,9);
+  const ov=openModal(`<h2>👨‍👧 Panel rodzica</h2><p>Żeby wejść, rozwiąż działanie:</p><p class="eq" style="font-size:34px">${a} × ${b} = <input type="number" id="pg" style="width:120px;font-size:28px"></p><div class="center"><button class="btn purple" id="pgOk">Wejdź</button></div><p class="feedback" id="pgFb"></p>`);
+  const inp=ov.querySelector('#pg');inp.focus();
+  const tryIt=()=>{if(+inp.value===a*b){ov.remove();cb();}else{ov.querySelector('#pgFb').textContent='Niepoprawnie.';}};
+  ov.querySelector('#pgOk').onclick=tryIt;inp.onkeydown=e=>{if(e.key==='Enter')tryIt();};
+}
+function renderParent(){
+  const ops=['add','sub','mul','div'];
+  main.innerHTML=`<h2>👨‍👧 Panel rodzica</h2>
+  <p class="small">Poziom trudności zmienia się sam: 4 dobre odpowiedzi z rzędu → poziom w górę, 2 błędy z rzędu → poziom w dół. Możesz go też ustawić ręcznie.</p>
+  <div class="ops-grid">${ops.map(o=>{const s=S.stats[o],pct=s.a?Math.round(s.c/s.a*100):0;return `<div class="card">
+    <h3>${SYM[o]} ${OPNAME[o]}</h3>
+    <label><input type="checkbox" data-en="${o}" ${S.enabled[o]?'checked':''}> Włączone w grze</label>
+    <label>Poziom: <select data-lv="${o}">${[1,2,3,4,5].map(l=>`<option value="${l}" ${S.levels[o]===l?'selected':''}>${l} – ${LEVELDESC[o][l-1]}</option>`).join('')}</select></label>
+    <div>Poprawnie: <b>${s.c}</b> / ${s.a} (${pct}%)</div><div class="bar"><div style="width:${pct}%"></div></div>
+  </div>`;}).join('')}</div>
+  <div class="card parent-sec"><h3>📊 Podsumowanie</h3>
+    <p>Namalowane obrazy: <b>${S.paintedTotal}</b> · Obsłużeni goście: <b>${S.clients}</b> · Najdłuższa seria: <b>${S.bestStreak}</b> · Naklejki: <b>${S.stickers.length}/${STICKERS.length}</b> · Portfel: <b>${zl(S.money)}</b></p></div>
+  <div class="card parent-sec"><h3>❌ Ostatnie pomyłki</h3>${S.mistakes.length?`<div class="mist">${S.mistakes.map(m=>`${m.t} &nbsp;(odpowiedź: ${m.g})`).join('<br>')}</div>`:'<p class="small">Brak pomyłek 🎉</p>'}</div>
+  <div class="card parent-sec"><h3>⚙️ Ustawienia</h3>
+    <label>Imię: <input type="text" id="pName" value="${S.name.replace(/"/g,'&quot;')}"> <button class="btn sm purple" id="pNameOk">Zapisz</button></label>
+    <label><input type="checkbox" id="pVoice" ${S.settings.voice?'checked':''}> Lektor automatycznie czyta zadania</label>
+    <label><input type="checkbox" id="pSound" ${S.settings.sound?'checked':''}> Dźwięki</label>
+    <p><button class="btn sm green" id="pBonus">🎁 Nagroda od rodzica: +10 zł</button></p>
+  </div>
+  <div class="card parent-sec"><h3>💾 Kopia zapasowa</h3>
+    <p class="small">Gra zapisuje się sama po każdym ruchu. Kopia zapasowa przyda się, gdyby ktoś wyczyścił dane przeglądarki albo przy przenoszeniu gry na inny komputer. Zawiera wszystkich graczy.</p>
+    <button class="btn sm purple" id="pExport">⬇️ Zapisz kopię do pliku</button>
+    <button class="btn sm gray" id="pImport">⬆️ Wczytaj kopię z pliku</button>
+    <input type="file" id="pFile" accept=".json,application/json" style="display:none">
+  </div>
+  <div class="card parent-sec"><h3>👥 Gracz: ${S.avatar} ${S.name}</h3>
+    <button class="btn sm gray" id="pReset">🔄 Zacznij od nowa (ten gracz)</button>
+    <button class="btn sm gray" id="pDelete">🗑️ Usuń tego gracza</button>
+  </div>`;
+  main.querySelectorAll('[data-en]').forEach(c=>c.onchange=()=>{S.enabled[c.dataset.en]=c.checked;if(!enabledOps().length||!Object.values(S.enabled).some(Boolean)){S.enabled.add=true;}visitor=null;save();renderParent();});
+  main.querySelectorAll('[data-lv]').forEach(c=>c.onchange=()=>{S.levels[c.dataset.lv]=+c.value;S.up[c.dataset.lv]=0;S.down[c.dataset.lv]=0;visitor=null;save();});
+  $('#pNameOk').onclick=()=>{S.name=$('#pName').value.trim();save();updateHeader();toast('Zapisano ✔');};
+  $('#pVoice').onchange=e=>{S.settings.voice=e.target.checked;save();updateHeader();};
+  $('#pSound').onchange=e=>{S.settings.sound=e.target.checked;save();};
+  $('#pBonus').onclick=()=>{addMoney(10);toast('🎁 +10 zł od rodzica!');renderParent();};
+  $('#pReset').onclick=()=>{if(confirm(`Na pewno zacząć od nowa dla gracza ${S.name}? Znikną obrazy, pieniądze, naklejki i statystyki tego gracza.`)){const n=S.name,a=S.avatar;S=defaultState();S.name=n;S.avatar=a;visitor=null;save();parentOk=false;updateHeader();go('studio');}};
+  $('#pDelete').onclick=()=>{if(confirm(`Na pewno usunąć gracza ${S.name} razem z całym jego postępem?`)){localStorage.removeItem(saveKey(curId));PR.list=PR.list.filter(p=>p.id!==curId);PR.last=null;saveProfiles();curId=null;S=defaultState();parentOk=false;updateHeader();main.innerHTML='';chooseProfile();}};
+  $('#pExport').onclick=exportBackup;
+  $('#pImport').onclick=()=>$('#pFile').click();
+  $('#pFile').onchange=e=>{const f=e.target.files[0];if(f)importBackup(f);};
+}
+function exportBackup(){
+  save();
+  const data={gra:'galeria-sztuki',wersja:1,data:new Date().toISOString(),gracze:PR,zapisy:{}};
+  PR.list.forEach(p=>{const raw=localStorage.getItem(saveKey(p.id));if(raw)data.zapisy[p.id]=JSON.parse(raw);});
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`galeria-kopia-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('💾 Kopia zapisana w folderze Pobrane');
+}
+function importBackup(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(d.gra!=='galeria-sztuki'||!d.gracze||!Array.isArray(d.gracze.list))throw new Error('zły plik');
+      const names=d.gracze.list.map(p=>p.avatar+' '+p.name).join(', ');
+      if(!confirm(`Wczytać kopię z ${new Date(d.data).toLocaleString('pl-PL')}?\nGracze: ${names}\n\nObecni gracze o tych samych imionach zostaną zastąpieni.`))return;
+      d.gracze.list.forEach(p=>{
+        const same=PR.list.find(x=>x.id===p.id||x.name===p.name);
+        if(same){localStorage.removeItem(saveKey(same.id));PR.list=PR.list.filter(x=>x!==same);}
+        PR.list.push({id:p.id,name:p.name,avatar:p.avatar});
+        if(d.zapisy[p.id])localStorage.setItem(saveKey(p.id),JSON.stringify(d.zapisy[p.id]));
+      });
+      saveProfiles();toast('Kopia wczytana ✔');
+      curId=null;parentOk=false;main.innerHTML='';chooseProfile();
+    }catch(e){alert('Nie udało się wczytać tego pliku. Czy to na pewno kopia Galerii Sztuki?');}
+  };
+  r.readAsText(file);
+}
+
+/* ================== GRACZE ================== */
+function selectProfile(id){
+  curId=id;PR.last=id;saveProfiles();
+  S=load();visitor=null;parentOk=false;
+  const p=PR.list.find(x=>x.id===id);
+  if(p){if(!S.name)S.name=p.name;if(!S.avatar)S.avatar=p.avatar;}
+  save();updateHeader();
+  go(S.work?'studio':'gallery');
+  toast(`Cześć, ${S.name}! ${S.avatar}`);
+}
+function chooseProfile(){
+  if(!PR.list.length){newPlayer();return;}
+  document.querySelectorAll('.overlay').forEach(o=>o.remove());
+  const ov=document.createElement('div');ov.className='overlay';
+  ov.innerHTML=`<div class="modal wide pop center">
+    ${curId?'<button class="close">✕</button>':''}
+    <div style="font-size:54px">🎨</div><h2>Kto dziś maluje?</h2>
+    <div class="players">${PR.list.map(p=>`<button class="player" data-id="${p.id}"><div class="pa">${p.avatar}</div>${p.name}</button>`).join('')}
+      <button class="player new" id="newP"><div class="pa">➕</div>Nowy gracz</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelectorAll('.player[data-id]').forEach(b=>b.onclick=()=>{ov.remove();sfx('pop');selectProfile(b.dataset.id);});
+  ov.querySelector('#newP').onclick=()=>{ov.remove();newPlayer();};
+  const c=ov.querySelector('.close');if(c)c.onclick=()=>ov.remove();
+}
+function avatarGrid(sel){return `<div class="av-grid">${AVATARS.map(([e,n])=>`<button data-av="${e}" class="${e===sel?'sel':''}"><span>${e}</span>${n}</button>`).join('')}</div>`;}
+function newPlayer(){
+  let av='🐆';
+  const ov=document.createElement('div');ov.className='overlay';
+  ov.innerHTML=`<div class="modal wide pop center">
+    ${PR.list.length?'<button class="close">✕</button>':''}
+    <h2>Witaj w Galerii Sztuki! 🎨</h2>
+    <p class="q">🎨 W <b>Pracowni</b> malujesz zwierzaki – każda część obrazka to jedno zadanie.<br>🏛️ Gotowe obrazy wieszasz w <b>Galerii</b>, a w <b>Kasie</b> goście kupują ich kopie.<br>🛍️ Za zarobione pieniądze kupujesz farby, ramki i dekoracje!</p>
+    <p class="q"><b>1. Jak masz na imię?</b></p><input type="text" id="nameIn" maxlength="20" style="font-size:24px;width:260px;text-align:center">
+    <p class="q"><b>2. Jakim zwierzakiem chcesz być?</b></p>${avatarGrid(av)}
+    <button class="btn green" id="nameOk">Zaczynamy! 🚀</button></div>`;
+  document.body.appendChild(ov);
+  const inp=ov.querySelector('#nameIn');inp.focus();
+  ov.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{av=b.dataset.av;sfx('pop');ov.querySelectorAll('[data-av]').forEach(x=>x.classList.toggle('sel',x===b));});
+  const ok=()=>{
+    const n=inp.value.trim();
+    if(!n){inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');inp.focus();return;}
+    if(PR.list.some(p=>p.name.toLowerCase()===n.toLowerCase())){alert('Taki gracz już jest! Wybierz go na liście albo wpisz inne imię.');return;}
+    const id='p'+Date.now();PR.list.push({id,name:n,avatar:av});saveProfiles();
+    ov.remove();curId=id;S=defaultState();S.name=n;S.avatar=av;save();
+    selectProfile(id);go('studio');
+  };
+  ov.querySelector('#nameOk').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok();};
+  const c=ov.querySelector('.close');if(c)c.onclick=()=>{ov.remove();if(!curId)chooseProfile();};
+}
+function chooseAvatar(){
+  const ov=openModal(`<h2>Jakim zwierzakiem chcesz być?</h2>${avatarGrid(S.avatar)}`);
+  ov.querySelector('.modal').classList.add('wide');
+  ov.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{S.avatar=b.dataset.av;save();updateHeader();sfx('win');ov.remove();toast(`Teraz jesteś: ${S.avatar}`);});
+}
+$('#avBtn').onclick=()=>{if(curId)chooseAvatar();};
+$('#whoBtn').onclick=chooseProfile;
+
+/* ================== APLIKACJA (instalacja i tryb offline) ================== */
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#installBtn').style.display='';});
+window.addEventListener('appinstalled',()=>{installEvt=null;$('#installBtn').style.display='none';toast('📲 Gra zainstalowana! Ikona jest na pulpicie i w menu Start.',4000);});
+$('#installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;$('#installBtn').style.display='none';};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ================== START ================== */
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+updateHeader();
+chooseProfile();
+</script>
+</body>
+</html>
